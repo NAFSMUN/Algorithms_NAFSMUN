@@ -1,0 +1,121 @@
+// ================================================================
+//  ASTRO'S ALGORITHMIC QUEST - main world (the default world)
+//  Lines that start with // are comments. Empty lines are skipped.
+//  Levels 1-6 use the original Algorithms Lab sample data.
+//  [FIREWALL] and [LAUNCH] are the data for the two new levels.
+// ================================================================
+
+// Level 1 - Bellman-Ford. "from to fuel", a negative fuel = gravity boost
+[FLIGHT]
+FUEL 50
+PLACES 7
+0 Earth_Base
+1 Moon_Camp
+2 Mars_Gate
+3 Asteroid_Belt
+4 Ice_Planet
+5 Comet_Road
+6 Station_Omega
+ROUTES 10
+0 1 4
+0 2 2
+1 3 3
+1 4 7
+2 4 1
+2 5 5
+3 2 -6
+3 5 -2
+4 6 3
+5 6 4
+
+// Level 2 - LCS
+[DOOR]
+CODE ASTRONAUT
+
+// Level 3 - BFS. A = start, C = crew, # = wall
+[MAZE]
+ROWS 7
+COLS 9
+OXYGEN 20
+A..#.....
+.#.#.###.
+.#...#...
+.####.#.#
+......#..
+#.###.##.
+...#....C
+
+// Level 4 - Fractional knapsack. "name weight value"
+[CARGO]
+CAPACITY 15
+ITEMS 5
+Moon_Dust 5 60
+Liquid_Fuel 8 80
+Star_Powder 4 56
+Space_Sand 6 30
+Ice_Crystal 3 27
+
+// Level 5 - Huffman coding
+[MESSAGE]
+TEXT CREW IS SAFE COMING HOME
+
+// Level 6 - Kruskal. "station station cost"
+[NETWORK]
+BUDGET 60
+STATIONS 6
+Alpha Beta Gamma Delta Echo Zeta
+LINKS 10
+Alpha Beta 7
+Alpha Gamma 9
+Alpha Zeta 14
+Beta Gamma 10
+Beta Delta 15
+Gamma Delta 11
+Gamma Zeta 2
+Delta Echo 6
+Echo Zeta 8
+Beta Zeta 12
+
+// Level 7 - Binary search. The secret port is random from LOW to HIGH.
+// Add a line like "SECRET 737" to fix it (handy for a demo video).
+[FIREWALL]
+LOW 1
+HIGH 1000
+
+// Level 8 - Topological sort. A rule "A B" means A must be done BEFORE B.
+[LAUNCH]
+TASKS 7
+Engines
+Navigation
+Liftoff
+Power_Core
+Shields
+Fuel_Pumps
+Life_Support
+RULES 9
+Power_Core Life_Support
+Power_Core Fuel_Pumps
+Power_Core Navigation
+Power_Core Shields
+Fuel_Pumps Engines
+Navigation Engines
+Engines Liftoff
+Shields Liftoff
+Life_Support Liftoff
+
+// Hall of Fame - the starting rivals (in the order they joined).
+// Used only until hall_of_fame.txt exists. Names may contain spaces.
+[HALL]
+PLAYERS 12
+Nova 690
+Luna 600
+Orbit 505
+Comet 690
+Rocket 555
+Meteor 400
+Galaxy 735
+Pixel 455
+Byte 345
+Glitch 290
+Rookie 230
+Cadet 170

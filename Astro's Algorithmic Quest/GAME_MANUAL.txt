@@ -1,0 +1,550 @@
+==============================================================================
+                ASTRO'S ALGORITHMIC QUEST  -  GAME MANUAL
+==============================================================================
+   Made by Nafees Munsarim, an updated version of Algorithms Lab Project
+
+   A hacker-style space-rescue game for the terminal, written in C++.
+   Eight levels, nine classic algorithms. YOU make the moves - then the
+   ship's Mission Computer runs the real algorithm, shows the perfect
+   answer and grades you.
+
+
+------------------------------------------------------------------------------
+ CONTENTS
+------------------------------------------------------------------------------
+   1. The story
+   2. Build and run
+   3. Menus and controls
+   4. Scoring, badges and titles
+   5. The levels and how their algorithms work
+   6. Hall of Fame and saving
+   7. World files - build your own galaxy
+   8. Algorithm cheat sheet
+   9. Troubleshooting
+  10. Credits
+
+
+==============================================================================
+ 1. THE STORY
+==============================================================================
+  Year 2149. Station Omega went dark after a solar storm. Its crew is
+  trapped, its doors are sealed and its network is fried. Mission Control
+  has one pilot left: you, codename ASTRO.
+
+  Fly to the station, break in, find the crew, load the cargo, signal
+  Earth, rebuild the network, hack the firewall and launch everyone home.
+  Your score decides your place in the Hall of Fame.
+
+
+==============================================================================
+ 2. BUILD AND RUN
+==============================================================================
+  The whole game is ONE file: main.cpp. Nothing else is needed, because
+  the main world is built into it.
+
+  In an IDE (NetBeans, Code::Blocks, Dev-C++, VS Code, Visual Studio):
+      make a C++ project, use this main.cpp as its main file (replace the
+      old one), then press Build and Run.
+
+  On the command line:
+      g++ main.cpp -o astro_quest
+      ./astro_quest           Linux / macOS
+      astro_quest.exe         Windows
+
+  Very old compilers (for example Dev-C++ 5): turn on C++11 by adding the
+  compiler option  -std=c++11
+
+  The first time the game starts it asks ONE question: can you see a
+  green word? Answer N if your screen shows codes like [92m instead of
+  colors - the game then uses plain text. The answer is saved in
+  astro_settings.txt (change it any time in SETTINGS).
+
+  Optional, in the folder the game runs from:
+      worlds/              more world files (EXTRAS > Change world file)
+  Files the game creates there:
+      hall_of_fame.txt     your saved scores
+      astro_settings.txt   colors and animations ON/OFF
+
+  Extra options (all optional):
+      ./astro_quest test_world_1    play another world file
+      ./astro_quest --no-color      plain text for old terminals
+      ./astro_quest --fast          no typing animation
+      ./astro_quest --seed=7        same "random" numbers every run (tests)
+
+
+==============================================================================
+ 3. MENUS AND CONTROLS
+==============================================================================
+  [1] START MISSION   All 8 levels in a row, then the Hall of Fame.
+  [2] PRACTICE        Play any single level. Nothing is saved.
+  [3] HALL OF FAME    The Top 10 pilots.
+  [4] EXTRAS          Huffman encode + decode demo, change the world file,
+                      reset the Hall of Fame.
+  [5] HOW TO PLAY     A short guide inside the game.
+  [6] SETTINGS        Colors ON/OFF, animations ON/OFF (remembered).
+  [7] CREDITS
+  [0] EXIT
+
+  Controls - type your answer and press ENTER:
+    * A number picks an option ("2" = option [2]).
+    * Pilot names may contain spaces ("Nafees Munsarim"), up to 20 letters.
+    * Maze moves: W = up, A = left, S = down, D = right.
+      Type several moves at once (DDSS) and press ENTER.
+    * Between levels: ENTER = next level, Q = abort the mission
+      (an aborted mission is not saved).
+
+
+==============================================================================
+ 4. SCORING, BADGES AND TITLES
+==============================================================================
+  Lv  Mission           You earn                         Bonus
+  --  ----------------  -------------------------------  ------------------
+  1   Space Flight      fuel left when you dock          +20 perfect route
+  2   Airlock Door      10 per matching letter           +10 per unused try
+  3   Rescue Maze       oxygen left when you arrive      +20 shortest walk
+  4   Cargo Bay         coins of cargo you loaded        +20 best cargo
+  5   Signal Home       bits saved by Huffman coding     +30 / +15 decode
+  6   Network Rebuild   budget minus credits spent       +20 cheapest net
+  7   Firewall Hack     100, minus 20 per extra guess
+  8   Launch Sequence   100, minus 20 per system error
+
+  "Perfect" means you matched the Mission Computer's answer exactly.
+  Every perfect level unlocks a badge:
+
+    PATHFINDER          Level 1  flew the cheapest route
+    CODE BREAKER        Level 2  typed the exact code
+    MAZE RUNNER         Level 3  walked a shortest path
+    CARGO MASTER        Level 4  packed the most valuable cargo
+    SIGNAL DECODER      Level 5  decoded the signal on the first try
+    NETWORK ARCHITECT   Level 6  built the cheapest network
+    BINARY NINJA        Level 7  cracked the port as fast as binary search
+    LUCKY STRIKE        Level 7  cracked it with the very first guess
+    LAUNCH COMMANDER    Level 8  zero system errors
+
+  Your total also gives you a title:
+    700+ LEGENDARY ALGO-HACKER   600+ ELITE STAR PILOT   450+ SPACE ENGINEER
+    300+ STAR CADET              below 300: ROOKIE
+
+  Only Level 1 can end the whole mission - when the star map itself is
+  broken (a fuel loop), has no route to the station, or not even the best
+  route has enough fuel. Failing any other level gives 0 points for that
+  level and the mission goes on.
+
+
+==============================================================================
+ 5. THE LEVELS AND HOW THEIR ALGORITHMS WORK
+==============================================================================
+  Every level follows the same pattern:
+    1. The Mission Computer checks the level data with the algorithm.
+    2. YOU solve the puzzle by hand.
+    3. The computer shows its perfect answer and grades you.
+    4. An ALGO INTEL box explains the algorithm in a few lines.
+
+  (The small examples below are NOT the game data, so nothing is spoiled.)
+
+------------------------------------------------------------------------------
+ LEVEL 1 - SPACE FLIGHT                                         Bellman-Ford
+------------------------------------------------------------------------------
+  MISSION  Fly from Earth_Base to Station_Omega with as little fuel as
+           possible.
+  PLAY     The star map lists every one-way route. At each place, pick
+           the next jump by its number. GRAVITY BOOSTS have a negative
+           cost: they GIVE you fuel. Your tank can never go below 0.
+           A dead end, an empty tank or flying in circles gets you towed
+           to the station with 0 points.
+  SCORE    Fuel left. +20 if your route uses the minimum fuel.
+
+  HOW BELLMAN-FORD WORKS
+    Because some costs are negative, "always take the cheapest next jump"
+    (greedy) and even Dijkstra's algorithm can be fooled. Bellman-Ford is
+    patient instead:
+      1. best[start] = 0, best[every other place] = infinity.
+      2. Go through EVERY route A -> B with cost c and RELAX it:
+             if best[A] + c < best[B], then best[B] = best[A] + c
+             and remember A as the parent of B.
+      3. Repeat step 2 (places - 1) times. A cheapest route never needs
+         more jumps than that, so now every best[] is final.
+      4. Do ONE more pass. If anything still gets cheaper, the map has a
+         FUEL LOOP (negative cycle): circling it would give endless fuel,
+         so the map is broken -> BROKEN MAP, GAME OVER. The game prints
+         the loop.
+      5. Follow the parents back from the destination to get the route.
+
+    Example:  S->A costs 1,  S->B costs 4,  B->A gives +5,  A->T costs 2
+      Greedy from S takes A (1) and then T (2): 3 fuel.
+      Bellman-Ford finds S -> B -> A -> T: 4 - 5 + 2 = 1 fuel. Cheaper!
+
+    Time: O(V x E). The game also stops early when a pass changes nothing.
+    tools/compare: on 1000 random maps with gravity boosts, greedy was right
+    about 20% of the time, Dijkstra about 80%, Bellman-Ford 100%.
+
+------------------------------------------------------------------------------
+ LEVEL 2 - AIRLOCK DOOR                  Longest Common Subsequence (DP)
+------------------------------------------------------------------------------
+  MISSION  Open the airlock. It opens when at least HALF of the code's
+           letters appear in your guess in the SAME ORDER (gaps are fine).
+  PLAY     3 attempts. You know the code's length and first letter. After
+           each guess the CODE SCANNER shows which code letters matched.
+           If the first try fails, the keypad leaks the code's letters in
+           a scrambled order.
+  SCORE    10 per matching letter, +10 for every attempt you did not need.
+
+  HOW LCS WORKS
+    A subsequence keeps the order but may skip letters: "ROT" is a
+    subsequence of "ROCKET". The LCS is the longest subsequence that two
+    words share. Checking every subset of the code would take 2^n tries
+    (2^100 for a 100-letter code!). Dynamic programming fills a table:
+
+        dp[i][j] = LCS of the first i code letters and the first j guess
+                   letters
+        letters equal   ->  dp[i][j] = dp[i-1][j-1] + 1
+        letters differ  ->  dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+
+    Example: code CAT, guess ACT
+                  ""   A   C   T
+             ""    0   0   0   0
+             C     0   0   1   1
+             A     0   1   1   1
+             T     0   1   1   2     ->  LCS = 2  ("CT" or "AT")
+
+    Walking back from the bottom-right corner shows WHICH letters matched;
+    that is how the code scanner works.
+    Time: O(n x m).
+
+------------------------------------------------------------------------------
+ LEVEL 3 - RESCUE MAZE                            Breadth-First Search (BFS)
+------------------------------------------------------------------------------
+  MISSION  Walk from the airlock (A) to the crew (C) before your oxygen
+           runs out. Every step uses 1 oxygen. Walls (#) block the way.
+  PLAY     W up, A left, S down, D right - several moves per line is fine.
+           Walking into a wall costs no oxygen but cancels the rest of
+           that line. Your footprints show as +. Q gives up.
+  SCORE    Oxygen left. +20 if you used the fewest possible steps.
+
+  HOW BFS WORKS
+    BFS explores the maze in rings around the start, using a QUEUE
+    (first in, first out):
+      1. Put A in the queue with distance 0.
+      2. Take the first cell out. Look up, down, left and right.
+      3. Every open cell not seen before gets distance + 1, remembers the
+         cell it came from (its parent) and joins the END of the queue.
+      4. Repeat until the queue is empty.
+    Cells leave the queue in order of distance, so the FIRST time BFS
+    reaches C is guaranteed to be the shortest way. Following the parents
+    back from C draws the * path you see after the level.
+
+    Time: O(rows x cols).
+    tools/compare: depth-first search (DFS) also finds a way, but in 1000
+    random 20x20 mazes it found the shortest one 0% of the time and its
+    paths were about 2.7 times longer on average.
+
+------------------------------------------------------------------------------
+ LEVEL 4 - CARGO BAY                         Fractional Knapsack (greedy)
+------------------------------------------------------------------------------
+  MISSION  Fill the cargo bay with the most valuable materials.
+  PLAY     Pick a material by number, then how many kg (ENTER = as much as
+           fits). You may load PART of a material, e.g. 2.5 kg.
+           L shows the list again, 0 launches with what you have.
+  SCORE    Coins you loaded (decimals dropped). +20 for the best load.
+
+  HOW THE GREEDY RULE WORKS
+    For each material: coins per kg = value / weight.
+      1. Sort the materials by coins per kg, richest first (merge sort).
+      2. Take whole materials in that order while they fit.
+      3. The first one that does not fit: take just enough of it to fill
+         the bay.
+
+    Example: bay 10 kg.  Gold 6 kg / 60 coins (10 per kg),
+             Silver 5 kg / 40 coins (8 per kg), Rock 10 kg / 70 (7 per kg)
+      Most valuable first : all Rock                       = 70 coins
+      Lightest first      : Silver 5 kg + Gold 5 kg        = 90 coins
+      Best value per kg   : Gold 6 kg + Silver 4 kg        = 92 coins
+
+    When materials can be split, this greedy rule is ALWAYS the best.
+    (If they could not be split - the 0/1 knapsack - you would need
+    dynamic programming instead.)
+    Time: O(n log n) for the sort.
+    tools/compare: on 1000 random cargo lists, best-value-per-kg found the
+    best answer 100% of the time, most-valuable-first only about 26%.
+
+------------------------------------------------------------------------------
+ LEVEL 5 - SIGNAL HOME                                        Huffman Coding
+------------------------------------------------------------------------------
+  MISSION  Send the rescue message to Earth with as few bits as possible.
+  PLAY     The Mission Computer compresses the message and shows the code
+           table. Then Earth sends ONE word back as bits - decode it:
+           read bits from the left until they match a code in the table,
+           write that character down, and go on with the next bits.
+           You have 2 tries.
+  SCORE    Bits saved = (8 bits per character) - (compressed size).
+           +30 if you decode the word on the first try, +15 on the second.
+
+  HOW HUFFMAN CODING WORKS
+    Normal text uses 8 bits for every character. Huffman gives SHORT codes
+    to frequent characters and LONG codes to rare ones:
+      1. Count each character. Each one starts as a tiny tree.
+      2. Take the TWO trees with the smallest counts and join them under a
+         new parent whose count is their sum.
+      3. Repeat until only one tree is left.
+      4. Walk down from the top: left = 0, right = 1. The path to a
+         character is its code.
+
+    Example: AAAABBC   (A = 4, B = 2, C = 1)
+      join C(1) + B(2) -> 3,  then 3 + A(4) -> 7
+      codes:  A = 1,  C = 00,  B = 01
+      size:   4x1 + 2x2 + 1x2 = 10 bits instead of 7x8 = 56 bits
+
+    No code is the start of another code (a "prefix code"), so the bits
+    can be decoded without any spaces between them.
+    Time: O(k log k) for k different characters.
+    tools/compare: Huffman was never beaten; Shannon-Fano used more bits
+    than Huffman for about one message in three.
+
+------------------------------------------------------------------------------
+ LEVEL 6 - NETWORK REBUILD                    Kruskal's MST + Disjoint Sets
+------------------------------------------------------------------------------
+  MISSION  Reconnect every station as cheaply as possible.
+  PLAY     Build links by number. N stations need exactly N - 1 links.
+           A link between two stations that are ALREADY connected would
+           make a loop, so the engineers refuse it (the table marks those
+           links "loop"). The Groups line shows what is connected so far.
+  SCORE    Budget minus credits spent (0 if over budget).
+           +20 for the cheapest possible network.
+
+  HOW KRUSKAL WORKS
+      1. Sort all links by cost, cheapest first (merge sort).
+      2. Take a link only if it joins two DIFFERENT groups of stations;
+         skip links that would make a loop.
+      3. Stop after N - 1 links: that is a Minimum Spanning Tree.
+    To check groups quickly the game uses a Disjoint Set Union (DSU):
+      find(x)      -> the leader of x's group (path compression makes the
+                      next find faster)
+      union(a, b)  -> joins two groups (union by rank keeps them flat)
+
+    Example: A-B 1, B-C 2, A-C 3, C-D 4
+      take A-B (1), take B-C (2), skip A-C (A and C are already
+      connected), take C-D (4)  ->  total 7
+
+    Time: O(E log E) for the sort.
+    tools/compare: Prim's algorithm always gives the same total cost;
+    the timing table shows which one is faster on which kind of network.
+
+------------------------------------------------------------------------------
+ LEVEL 7 - FIREWALL HACK  (NEW)                                Binary Search
+------------------------------------------------------------------------------
+  MISSION  An alien firewall hides a secret port number between LOW and
+           HIGH (1 to 1000 in the main world). Find it.
+  PLAY     Type a number. The firewall answers HIGHER or LOWER. The bar
+           shows which numbers are still possible. You get the binary
+           search limit + 2 attempts.
+  SCORE    100 if you need no more guesses than binary search.
+           -20 for each extra guess. 0 if the firewall locks you out.
+
+  HOW BINARY SEARCH WORKS
+    Always guess the MIDDLE of what is still possible:
+        low = 1, high = 1000
+        repeat:  mid = (low + high) / 2
+                 port is higher -> low  = mid + 1
+                 port is lower  -> high = mid - 1
+    Every clue throws away HALF of the numbers, so n numbers need at most
+    floor(log2 n) + 1 guesses:
+        100 numbers -> 7 guesses,  1000 -> 10,  1,000,000 -> 20
+
+    Example: find 37 in 1..100
+        guess 50 -> lower,  guess 25 -> higher,  guess 37 -> found!
+
+    Linear search (1, 2, 3, ...) can need all n guesses: 1000 instead of
+    10. Binary search only works because the numbers are in ORDER.
+    Time: O(log n).
+    tools/compare: on a sorted list of 1,000,000 numbers binary search was
+    thousands of times faster than linear search.
+
+------------------------------------------------------------------------------
+ LEVEL 8 - LAUNCH SEQUENCE  (NEW)                  Topological Sort (Kahn)
+------------------------------------------------------------------------------
+  MISSION  Bring every ship system online in a safe order, then lift off.
+  PLAY     You see the checklist (numbered tasks) and the RULES:
+           "A -> B" means A must be online BEFORE B. Type task numbers in
+           your order, one or several per line (for example: 4 6 2).
+           Starting a task too early is a SYSTEM ERROR - it stays offline
+           and you try again.
+  SCORE    100 minus 20 per system error (never below 0).
+
+  HOW KAHN'S ALGORITHM WORKS
+    A topological sort is an order that keeps every "before" rule.
+      1. For every task, count how many tasks must come before it
+         (its in-degree).
+      2. Tasks with count 0 are ready: put them in a queue.
+      3. Take a task out of the queue and add it to the order. Every task
+         that waited for it loses 1 from its count; a task whose count
+         reaches 0 becomes ready too.
+      4. Repeat until the queue is empty.
+    If some tasks never reach 0, the rules form a LOOP (A before B before
+    A ...) and no order can exist -> "IMPOSSIBLE LAUNCH PLAN".
+
+    Example: Wake_Up -> Shower,  Wake_Up -> Coffee,  Shower -> Dress
+      counts: Wake_Up 0, Shower 1, Coffee 1, Dress 1
+      order:  Wake_Up, Shower, Coffee, Dress
+      (Wake_Up, Coffee, Shower, Dress is just as correct - many orders
+       can be right.)
+
+    Time: O(V + E).
+    tools/compare: for the 7-task checklist only 40 of the 5040 possible
+    orders are valid (0.8%), so guessing does not work - but Kahn needs
+    well under a millisecond even for 1000 tasks and 10,000 rules.
+
+------------------------------------------------------------------------------
+ FINAL - HALL OF FAME                                    Merge Sort (stable)
+------------------------------------------------------------------------------
+  After Level 8 your total joins the Hall of Fame. All pilots are sorted
+  from the highest score to the lowest and the Top 10 is shown with your
+  rank.
+
+  HOW MERGE SORT WORKS
+      1. Split the list in half and sort each half (by splitting again,
+         until the parts have one pilot).
+      2. MERGE two sorted halves: keep taking the higher front score.
+    Time: O(n log n) - fast even for 10,000 pilots.
+
+    Merge sort is STABLE: on a tie it takes the pilot from the left half
+    first, so pilots with equal scores keep their joining order. That is
+    the tie rule: the pilot who joined first ranks higher, so a new pilot
+    who ties an old score is placed just below it.
+    tools/compare: quick sort broke the tie rule thousands of times with
+    10,000 pilots and was very slow on lists that were already sorted.
+
+
+==============================================================================
+ 6. HALL OF FAME AND SAVING
+==============================================================================
+  * After every finished mission the scores are saved automatically in
+    hall_of_fame.txt, and the game prints the full path, for example
+        C:\Users\you\AstrosAlgorithmicQuest\hall_of_fame.txt
+  * The file is in the folder the game runs from (the project folder).
+    Next time you play, the Hall of Fame is loaded from this file, so
+    your old scores become your new rivals.
+  * Before the first save, the list starts from the [HALL] section of the
+    world file.
+  * EXTRAS > Reset Hall of Fame deletes the file (it asks first), so the
+    list starts fresh from the world file again.
+  * It is a plain text file. Names may contain spaces, because the score
+    is always the LAST word of a line:
+        [HALL]
+        PLAYERS 2
+        Galaxy 735
+        Nafees Munsarim 702
+  * PRACTICE never saves. An aborted mission (Q) is not saved either.
+
+
+==============================================================================
+ 7. WORLD FILES - BUILD YOUR OWN GALAXY
+==============================================================================
+  A world file is a text file in the worlds folder with one section per
+  level. Lines starting with // are comments, empty lines are skipped,
+  and Windows or Linux line endings both work.
+  Switch worlds in EXTRAS > Change world file (just type its name, for
+  example test_world_1), or start the game with:  ./astro_quest test_world_1
+  The main world (astro_world.txt) is also built into main.cpp: if there
+  is no worlds folder next to the game, it plays that built-in world.
+  Type  built-in  in EXTRAS to switch back to it.
+
+  [FLIGHT]    FUEL n
+              PLACES n   then n lines "id Name"   (0 = start, the last
+                                                   place = the station)
+              ROUTES n   then n lines "from to fuel" (negative = boost)
+  [DOOR]      CODE word                           (up to 100 letters)
+  [MAZE]      ROWS r, COLS c, OXYGEN n, then r rows of the maze
+              (A start, C crew, # wall, . floor - at most 50 x 50)
+  [CARGO]     CAPACITY kg
+              ITEMS n    then n lines "name weight value"
+  [MESSAGE]   TEXT the message to compress
+  [NETWORK]   BUDGET n
+              STATIONS n then the station names (spaces between them)
+              LINKS n    then n lines "station station cost"
+  [FIREWALL]  LOW n, HIGH n, SECRET n         (optional section; SECRET
+                                               is optional too - random
+                                               if missing)
+  [LAUNCH]    TASKS n    then n task names (one per line)
+              RULES n    then n lines "before after"   (optional section)
+  [HALL]      PLAYERS n  then n lines "name score"  (the starting rivals)
+
+  Limits: 100 places, 1000 routes, 100-letter code, 50 x 50 maze,
+  100 materials, 100 stations, 1000 links, 50 tasks, 500 rules,
+  10,000 pilots.
+
+  No [FIREWALL] or [LAUNCH] section? Then the game uses its standard
+  firewall (1 to 1000) and its standard launch checklist, so the original
+  lab world files still play all 8 levels.
+
+  Worlds in the worlds folder:
+    astro_world.txt        the main world (loaded at start)
+    sample_world.txt       the original lab sample world
+    test_world_1.txt       no path in the maze, network over budget, ties
+    test_world_2.txt       fuel exactly enough, too little oxygen,
+                           all cargo fits
+    test_fuel_loop.txt     BROKEN MAP: the mission ends at Level 1
+    test_low_fuel.txt      not enough fuel: the mission ends at Level 1
+    test_no_route.txt      no route to the station: ends at Level 1
+    test_format_world.txt  Windows line endings + comments inside sections
+    test_new_levels.txt    fixed firewall port (42) + impossible launch plan
+    test_max_size.txt      every maximum size (10,000 pilots and more)
+    max_size_door_try.txt  two 100-letter guesses for test_max_size
+                           (not a world file)
+
+
+==============================================================================
+ 8. ALGORITHM CHEAT SHEET
+==============================================================================
+  Level       Algorithm                  Time        Why this one?
+  ----------  -------------------------  ----------  ------------------------
+  1 Flight    Bellman-Ford               O(V x E)    negative fuel, loop check
+  2 Door      LCS (dynamic programming)  O(n x m)    2^n brute force too slow
+  3 Maze      Breadth-First Search       O(R x C)    fewest steps guaranteed
+  4 Cargo     Fractional knapsack        O(n log n)  greedy is optimal here
+  5 Signal    Huffman coding             O(k log k)  shortest prefix code
+  6 Network   Kruskal + Disjoint Sets    O(E log E)  cheapest spanning tree
+  7 Firewall  Binary search              O(log n)    halves the range each try
+  8 Launch    Topological sort (Kahn)    O(V + E)    order with "before" rules
+  Final       Merge sort (stable)        O(n log n)  fair tie rule
+
+  The tools folder has compare.cpp, a separate program that tests every
+  level's algorithm against its alternatives (correctness and speed).
+  Build it on its own (it has its own main):
+      g++ -std=c++17 -O2 tools/compare.cpp -o tools/compare
+  Example results are in tools/compare_output.txt.
+
+
+==============================================================================
+ 9. TROUBLESHOOTING
+==============================================================================
+  I see symbols like [92m or <-[1;96m
+      Your terminal has no colors. SETTINGS > Colors OFF (the game
+      remembers it), or start with --no-color. Deleting
+      astro_settings.txt brings back the first-start question.
+
+  The menu says  WORLD: built-in world
+      That is fine: no worlds folder was found next to the game, so it
+      plays the main world built into main.cpp. To play the test worlds,
+      put the worlds folder in the folder the game runs from (in an IDE
+      this is usually the project folder).
+
+  Where is hall_of_fame.txt?
+      The game prints the full path after every mission. It is in the
+      folder the game runs from.
+
+  The text types too slowly
+      SETTINGS > Animations OFF (remembered), or start with --fast.
+
+  Build errors about to_string, auto or { } lists
+      Your compiler is in old C++98 mode: add the option -std=c++11.
+
+
+==============================================================================
+ 10. CREDITS
+==============================================================================
+  Made by Nafees Munsarim, an updated version of Algorithms Lab Project.
+  Based on "Astro's Space Rescue", the original 7-level Algorithms Lab
+  open-ended project.
+
+  Have fun, pilot - and may your algorithms always run in O(log n).
+==============================================================================

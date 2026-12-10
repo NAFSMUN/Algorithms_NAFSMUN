@@ -1,0 +1,85 @@
+// ASTRO'S SPACE RESCUE: own test world 1 (special cases)
+
+[FLIGHT]
+FUEL 40
+PLACES 8
+0 Earth_Base
+1 Launch_Pad
+2 Solar_Farm
+3 Meteor_Field
+4 Dark_Moon
+5 Nebula_Gate
+6 Ice_Ring
+7 Station_Omega
+ROUTES 14
+0 1 4
+0 2 3
+1 3 2
+1 4 9
+2 4 4
+2 5 8
+3 2 -6
+3 5 -1
+3 6 7
+4 5 -3
+4 6 6
+5 7 5
+6 7 2
+2 6 9
+
+[DOOR]
+CODE SPACESHIP
+
+[MAZE]
+ROWS 6
+COLS 8
+OXYGEN 30
+A...#...
+.##.#.#.
+.#..#.#.
+.#.##.##
+.#...#..
+...#.#.C
+
+[CARGO]
+CAPACITY 7
+ITEMS 4
+Plasma_Gel 10 90
+Moon_Rock 7 36
+Comet_Ice 12 78
+Star_Sand 7 25
+
+[MESSAGE]
+TEXT MISSION CONTROL THIS IS ASTRO ALL CREW ARE SAFE
+
+[NETWORK]
+BUDGET 40
+STATIONS 7
+Hub Orion Vega Lyra Draco Cygnus Pavo
+LINKS 11
+Hub Orion 8
+Hub Vega 12
+Orion Vega 5
+Orion Lyra 9
+Vega Draco 7
+Lyra Draco 6
+Lyra Cygnus 10
+Draco Cygnus 4
+Cygnus Pavo 11
+Draco Pavo 13
+Hub Pavo 20
+
+[HALL]
+PLAYERS 12
+Aster 300
+Bolt 450
+Cosmo 300
+Dash 120
+Echo 450
+Flare 90
+Gemma 300
+Halo 610
+Ion 45
+Jet 450
+Kepler 200
+Lumen 80
